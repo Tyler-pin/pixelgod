@@ -17,6 +17,7 @@ PG.CarteTuiles = class {
     this.humid = new Uint8Array(l * h);
     this.claims = new Uint16Array(l * h); /* id royaume + 1 */
     this.sales = new Set(); /* index des tiles à redessiner */
+    this.claimsChange = false; /* frontières à recharger */
   }
   idx(x, y) { return y * this.l + x; }
   dans(x, y) { return x >= 0 && y >= 0 && x < this.l && y < this.h; }
@@ -27,6 +28,7 @@ PG.CarteTuiles = class {
   setClaim(x, y, idRoyaume) {
     if (!this.dans(x, y)) return;
     this.claims[this.idx(x, y)] = idRoyaume + 1;
+    this.claimsChange = true;
     this.marquerSale(x, y);
   }
   /* Place un terrain avec des valeurs climatiques (0..1) */

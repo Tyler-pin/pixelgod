@@ -26,15 +26,33 @@ puis ouvrez <http://localhost:8000>.
 
 ## 🎮 Mode d'emploi
 
+### Vue Plan et vue Globe 3D 🌍
+
+Le bouton **🌍 Globe** (ou la touche `G`) bascule entre deux vues du même monde :
+
+- **Plan** : vue à plat précise, idéale pour peindre et éditer.
+- **Globe** : la planète en 3D — glissez pour la faire tourner, molette pour
+  zoomer, flèches ← → ↑ ↓ pour la rotation au clavier. Les créatures et
+  villages sont projetés sur le globe (face visible), et tous les outils
+  fonctionnent : le clic est raycast jusqu'à la surface de la planète.
+
 | Action | Contrôle |
 |---|---|
 | Peindre / utiliser l'outil actif | Clic gauche (maintenu pour balayer) |
-| Déplacer la vue | Clic milieu, clic droit ou Maj + glisser |
-| Zoomer | Molette (vers le curseur) |
+| Déplacer la vue (Plan) / tourner le globe | Clic milieu, clic droit ou Maj + glisser |
+| Zoomer | Molette |
 | Inspecter une tuile, créature, village ou royaume | Bouton 🔍 **Inspecteur**, puis clic (touche `I`) |
 | Pause / reprise | Bouton ⏸ ou touche `Espace` |
-| Vitesse du temps | Onglet ⏳ Temps : ×1, ×2, ×5, ×50 |
-| Minimap | Clic sur la minimap (en bas à droite) pour s'y téléporter |
+| Vitesse du temps | Onglet ⏳ Temps : ×1, ×2, ×5, ×50, ou touches `+` / `−` |
+| Vue Globe 3D | Bouton 🌍 ou touche `G` |
+| Rotation du globe au clavier | Flèches (en mode Globe) |
+| Aide intégrée | Bouton ❓ |
+| Minimap (mode Plan) | Clic sur la minimap pour s'y déplacer |
+
+Le monde de départ mesure **1024×1024 tuiles** (au choix 512² à 2048² et
+taille personnalisée) ; les créatures restent visibles à tous les niveaux de
+zoom, et le relief est ombré (éclairage nord-ouest) pour lire les montagnes,
+collines et profondeurs océaniques.
 
 ### Onglets de la barre d'outils
 
@@ -129,6 +147,7 @@ pixelgod/
 │   ├── sprites.js        Sprites pixel générés en code (aucune image)
 │   ├── camera.js         Caméra (zoom, panoramique, conversions)
 │   ├── rendu.js          Rendu Canvas 2D (tiles sales + entités)
+│   ├── globe.js          Mode Globe 3D (projection orthographique)
 │   ├── boucle.js         Boucle de jeu (pas fixes, vitesse ×1..×50)
 │   └── entrees.js        Souris, molette, clavier
 ├── src/simulation/       Simulation du monde
@@ -165,8 +184,8 @@ pixelgod/
   `window.PG_DATA`) plutôt qu'en `.json` : le navigateur ne laisse pas une
   page `file://` faire `fetch()` sur un fichier local. Le contenu reste
   aussi simple à éditer qu'un JSON.
-- Monde testé jusqu'à 2048×2048 tuiles ; la population est plafonnée
-  (réglable, 2 500 par défaut) pour rester fluide.
+- Monde testé jusqu'à 2048×2048 tuiles (13 s de génération) ; la population
+  est plafonnée (réglable, 1 500 par défaut) pour rester fluide.
 - Sauvegardes compressées en RLE : un monde 512×512 pèse quelques
   centaines de kilo-octets.
 

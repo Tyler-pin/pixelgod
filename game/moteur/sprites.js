@@ -9,83 +9,94 @@ window.PG = window.PG || {};
 
 /* Dessine un pixel-art simple à partir d'une grille de chaînes.
    Chaque caractère = 1 pixel ; '.' = transparent.
-   Palette : c = couleur principale, d = détail, e = œil */
+   Palette : c = couleur principale, d = détail, e = œil, o = assombri */
 PG.GRILLES = {
   humanoide: [
-    '.cc.',
-    '.cc.',
+    '.oo.',
+    '.ce.',
+    'occc',
     'cccc',
-    'c..c',
-    '.dd.',
-    'd..d'
+    '.cc.',
+    'o..o',
+    'o..o'
   ],
   quadrupede: [
-    '......',
-    'cc..cc',
-    'cccccc',
-    'd.cc.c',
-    '.c..c.'
+    '.......',
+    'cc...cc',
+    '.ccccc.',
+    '.cdccc.',
+    '.c...c.',
+    '.o...o.'
   ],
   oiseau: [
-    '..c.',
-    '.ccc',
-    'cdcc',
-    '.c..',
-    '.d..'
+    '..c..',
+    '.cco',
+    'ccccc',
+    '.cdc.',
+    '..d..',
+    '..o..'
   ],
   poisson: [
-    '..cc.',
-    '.cccc',
-    'dcccc',
-    '.cccc',
-    '..cc.'
+    '...cc.',
+    '.ccccc',
+    'dcccce',
+    '.ccccc',
+    '...cc.'
   ],
   blob: [
-    '.cc.',
-    'cccc',
-    'cccc',
-    '.cc.'
+    '..cc..',
+    '.cccc.',
+    'ccdccc',
+    'cccccc',
+    '.cccc.',
+    '..oo..'
   ],
   golem: [
-    '.cc.',
-    'cccc',
-    'cddc',
-    'c..c',
-    '.cc.'
+    '.cccc.',
+    'cccccc',
+    'cddcdc',
+    'cccccc',
+    'c....c',
+    '.o..o.'
   ],
   dragon: [
-    'c...c..c',
-    '.cccccdd',
-    'cccccccc',
-    '.c.cc.c.',
-    '..c..c..'
+    'c.....c..c',
+    '.c...cccd',
+    '.cccccccc',
+    'cccccccccc',
+    '.c.cc..c.',
+    '..c...c..',
+    '..o...o..'
   ],
   serpent: [
-    '.cc',
-    '.c.',
-    '.cc',
-    '..c',
-    '.cc',
-    'de.'
+    '..cc',
+    '..c.',
+    '..cc',
+    '...c',
+    '..cc',
+    '.dec'
   ],
   insecte: [
-    'c.c',
-    'ccc',
-    'dcd',
-    'c.c'
-  ],
-  fantome: [
-    '.cc.',
-    'cece',
-    'cccc',
-    'cccc',
-    'c.c.'
-  ],
-  crabe: [
     'c.c.c',
     '.ccc.',
-    'ddddd',
+    'dcdcd',
+    '.ccc.',
     'c.c.c'
+  ],
+  fantome: [
+    '..cc..',
+    '.cccc.',
+    '.cece.',
+    'cccccc',
+    'cccccc',
+    'c.cc.c'
+  ],
+  crabe: [
+    'c.c.c.c',
+    '.ccccc.',
+    'cdddddc',
+    'ccccccc',
+    'c.c.c.c'
   ]
 };
 
@@ -96,7 +107,10 @@ PG.spriteEspece = function (especeId) {
   if (PG._cacheSprites.has(especeId)) return PG._cacheSprites.get(especeId);
   const esp = PG.especeParId(especeId);
   const grille = PG.GRILLES[esp?.template] || PG.GRILLES.humanoide;
-  const px = 4; /* taille d'un pixel du sprite en px canvas */
+  const px = 5; /* taille d'un pixel du sprite en px canvas */
+  /* couleur assombrie pour les contours ('o') */
+  const sombre = '#' + esp.couleur.slice(1).match(/../g)
+    .map(h => PG.clamp(Math.round(parseInt(h, 16) * 0.55), 0, 255).toString(16).padStart(2, '0')).join('');
   const cv = document.createElement('canvas');
   cv.width = grille[0].length * px;
   cv.height = grille.length * px;
@@ -105,7 +119,7 @@ PG.spriteEspece = function (especeId) {
     for (let x = 0; x < grille[y].length; x++) {
       const ch = grille[y][x];
       if (ch === '.') continue;
-      g.fillStyle = ch === 'c' ? esp.couleur : ch === 'd' ? esp.detail : '#101014';
+      g.fillStyle = ch === 'c' ? esp.couleur : ch === 'd' ? esp.detail : ch === 'o' ? sombre : '#181820';
       g.fillRect(x * px, y * px, px, px);
     }
   }
@@ -114,19 +128,25 @@ PG.spriteEspece = function (especeId) {
 };
 
 /* Dessine une créature sur le canvas principal.
-   taille = pixels par tile ; un sprite couvre ~1 tile * esp.taille */
-PG.dessinerCreature = function (ctx, c, taille) {
+   taille = pixels par tile ; un sprite couvre ~1 tile * esp.taille.
+   La taille est toujours au moins `min` pixels pour rester lisible. */
+PG.dessinerCreature = function (ctx, c, taille, min = 5) {
   const esp = PG.especeParId(c.esp);
   if (!esp) return;
   const sprite = PG.spriteEspece(c.esp);
-  const t = taille * (esp.taille || 1);
+  const t = Math.max(taille, min) * (esp.taille || 1);
   const w = t, h = t * (sprite.height / sprite.width);
   const x = c.x * taille - w / 2, y = c.y * taille - h / 2;
+  /* ombre au sol */
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(c.x * taille, c.y * taille + h * 0.42, w * 0.32, Math.max(1, w * 0.12), 0, 0, Math.PI * 2);
+  ctx.fill();
   /* aura dorée des héros */
   if (c.hero) {
     ctx.save();
     ctx.shadowColor = '#ffd700';
-    ctx.shadowBlur = taille * 1.5;
+    ctx.shadowBlur = Math.max(6, taille * 1.5);
     ctx.drawImage(sprite, x, y, w, h);
     ctx.restore();
     return;

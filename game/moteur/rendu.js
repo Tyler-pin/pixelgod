@@ -25,10 +25,10 @@ PG.Rendu = {
     this.derniereCarte = carte;
     this.mondeCanvas.width = carte.l; this.mondeCanvas.height = carte.h;
     this.claimsCanvas.width = carte.l; this.claimsCanvas.height = carte.h;
-    /* dessine toutes les tiles une première fois */
+    /* dessine toutes les tiles une première fois (avec ombrage du relief) */
     const img = this.mondeCtx.createImageData(carte.l, carte.h);
     for (let i = 0; i < carte.terrain.length; i++) {
-      const [r, g, b] = PG.rgbDeTile(carte.terrain[i], i % carte.l, (i / carte.l) | 0);
+      const [r, g, b] = PG.couleurTileRGB(carte, i, i % carte.l, (i / carte.l) | 0);
       img.data[i * 4] = r; img.data[i * 4 + 1] = g; img.data[i * 4 + 2] = b; img.data[i * 4 + 3] = 255;
     }
     this.mondeCtx.putImageData(img, 0, 0);
@@ -41,12 +41,13 @@ PG.Rendu = {
     /* on repeint tile par tile (fillRect 1px, suffisant) */
     for (const i of carte.sales) {
       const x = i % carte.l, y = (i / carte.l) | 0;
-      this.mondeCtx.fillStyle = PG.couleurCSS(carte.terrain[i], x, y);
+      const [r, g, b] = PG.couleurTileRGB(carte, i, x, y);
+      this.mondeCtx.fillStyle = `rgb(${r},${g},${b})`;
       this.mondeCtx.fillRect(x, y, 1, 1);
     }
     carte.sales.clear();
-    /* recharge l'overlay des frontières si nécessaire */
-    this._claimsSale = true;
+    /* les frontières ne sont rechargées que si les claims ont changé */
+    if (carte.claimsChange) { this._claimsSale = true; carte.claimsChange = false; }
   },
 
   /* Redessine l'overlay des frontières de royaumes */
@@ -112,6 +113,18 @@ PG.Rendu = {
         if (v.x + v.rayon < vx || v.x - v.rayon > vx + vw || v.y + v.rayon < vy || v.y - v.rayon > vy + vh) continue;
         for (const b of v.batiments) PG.dessinerBatiment(ctx, b.type, (b.x - vx) * t, (b.y - vy) * t, t);
         if (t >= 4) PG.dessinerBanniere(ctx, (v.x - vx) * t + t * 0.4, (v.y - vy) * t, t, r ? r.couleur : '#fff', r ? r.banniere : '🏳️');
+        /* étiquette du village (nom + royaume) */
+        if (t >= 5) {
+          ctx.font = `600 ${Math.round(Math.min(16, t * 1.6))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(0,0,0,0.55)';
+          const texte = `${r ? r.banniere + ' ' : ''}${v.nom}`;
+          const largeur = ctx.measureText(texte).width + 8;
+          ctx.fillRect((v.x - vx) * t - largeur / 2, (v.y - vy) * t - t * 2.9, largeur, t * 1.1 + 4);
+          ctx.fillStyle = '#f0e8d0';
+          ctx.fillText(texte, (v.x - vx) * t, (v.y - vy) * t - t * 1.95);
+          ctx.textAlign = 'left';
+        }
         if (t >= 8 && v.hp < 100) {
           ctx.fillStyle = '#301010';
           ctx.fillRect((v.x - vx) * t - t, (v.y - vy) * t - t * 2.2, t * 2, Math.max(2, t * 0.2));
@@ -121,19 +134,20 @@ PG.Rendu = {
       }
     }
 
-    /* créatures visibles */
-    if (t >= 2 && PG.parametres.spritesDetailles) {
+    /* créatures : toujours visibles (taille minimale à l'écran) */
+    if (t >= 2) {
       const marge = 2;
       for (const c of m.creatures) {
         if (c.x < vx - marge || c.x > vx + vw + marge || c.y < vy - marge || c.y > vy + vh + marge) continue;
-        PG.dessinerCreature(ctx, c, t);
+        PG.dessinerCreature(ctx, c, Math.max(t, 5));
       }
-    } else if (t >= 1) {
-      /* dézoomé : points de couleur */
+    } else {
+      /* très dézoomé : points de couleur lisibles */
+      const taillePoint = Math.max(1.5, t * 1.5);
       for (const c of m.creatures) {
         if (c.x < vx || c.x > vx + vw || c.y < vy || c.y > vy + vh) continue;
         ctx.fillStyle = c.hero ? '#ffd700' : (PG.especeParId(c.esp)?.couleur || '#ffffff');
-        ctx.fillRect((c.x - vx) * t, (c.y - vy) * t, Math.max(1, t), Math.max(1, t));
+        ctx.fillRect((c.x - vx) * t - taillePoint / 2, (c.y - vy) * t - taillePoint / 2, taillePoint, taillePoint);
       }
     }
 
@@ -166,25 +180,4 @@ PG.Rendu = {
       ctx.strokeRect(mx - r, my - r, r * 2, r * 2);
     }
   }
-};
-
-/* Couleur d'une tile en chaîne CSS (avec variation par position) */
-PG.couleurCSS = (idx, x, y) => {
-  const t = PG.TERRAINS[idx];
-  const v = ((x * 73856093) ^ (y * 19349663)) & 0xffff;
-  const d = ((v & 15) - 8) * 2.2;
-  const hex = (v & 16) ? t.c1 : t.c2;
-  const r = PG.clamp(parseInt(hex.slice(1, 3), 16) + d, 0, 255) | 0;
-  const g = PG.clamp(parseInt(hex.slice(3, 5), 16) + d, 0, 255) | 0;
-  const b = PG.clamp(parseInt(hex.slice(5, 7), 16) + d, 0, 255) | 0;
-  return `rgb(${r},${g},${b})`;
-};
-PG.rgbDeTile = (idx, x, y) => {
-  const t = PG.TERRAINS[idx];
-  const v = ((x * 73856093) ^ (y * 19349663)) & 0xffff;
-  const d = ((v & 15) - 8) * 2.2;
-  const hex = (v & 16) ? t.c1 : t.c2;
-  return [PG.clamp(parseInt(hex.slice(1, 3), 16) + d, 0, 255) | 0,
-    PG.clamp(parseInt(hex.slice(3, 5), 16) + d, 0, 255) | 0,
-    PG.clamp(parseInt(hex.slice(5, 7), 16) + d, 0, 255) | 0];
 };

@@ -20,11 +20,13 @@
     <span id="barre-info">Chargement du monde…</span>
     <span class="boutons-haut">
       <button id="btn-pause" class="btn-haut">⏸ Pause</button>
+      <button id="btn-globe" class="btn-haut" title="Vue planète 3D (touche G)">🌍 Globe</button>
       <button id="btn-inspecteur" class="btn-haut" title="Mode inspecteur (touche I)">🔍 Inspecteur</button>
       <button id="btn-stats" class="btn-haut" title="Statistiques en direct">📊 Stats</button>
       <button id="btn-divins" class="btn-haut" title="Événements divins">🌟 Événements divins</button>
       <button id="btn-relations" class="btn-haut" title="Relations entre espèces">❤️ Relations</button>
       <button id="btn-parametres" class="btn-haut" title="Paramètres">⚙️ Paramètres</button>
+      <button id="btn-aide" class="btn-haut" title="Commandes et touches">❓</button>
       <button id="btn-save" class="btn-haut" title="Sauvegarder le monde">💾</button>
       <button id="btn-creer" class="btn-haut" title="Nouveau monde / charger">🌍</button>
     </span>
@@ -81,6 +83,35 @@
     </div>
   </div>
 
+  <!-- Modale : aide / commandes -->
+  <div class="modale" id="modale-aide">
+    <div class="modale-boite">
+      <div class="modale-titre">❓ Commandes et touches<button class="fermer-modale">✕</button></div>
+      <div class="corps defile">
+        <h3>Souris</h3>
+        <table class="table-stats">
+          <tr><td><b>Clic gauche</b></td><td>Utiliser l'outil sélectionné (maintenir pour peindre)</td></tr>
+          <tr><td><b>Clic droit / milieu / Maj + glisser</b></td><td>Déplacer la vue (Plan) ou faire tourner le globe (Globe)</td></tr>
+          <tr><td><b>Molette</b></td><td>Zoomer (vers le curseur en Plan, sur la planète en Globe)</td></tr>
+        </table>
+        <h3>Clavier</h3>
+        <table class="table-stats">
+          <tr><td><b>Espace</b></td><td>Pause / reprise</td></tr>
+          <tr><td><b>G</b></td><td>Basculer vue Globe 3D ↔ vue Plan</td></tr>
+          <tr><td><b>I</b></td><td>Mode inspecteur (cliquer une créature, un village, un royaume, une tuile)</td></tr>
+          <tr><td><b>+ / −</b></td><td>Accélérer / ralentir le temps (×1, ×2, ×5, ×50)</td></tr>
+          <tr><td><b>Flèches</b></td><td>Tourner le globe (mode Globe)</td></tr>
+        </table>
+        <h3>Bien commencer</h3>
+        <p class="indice">1. Onglet 🐾 Créatures → choisissez une espèce et ×10 → cliquez sur une terre ferme.<br>
+        2. Onglet 🏰 Royaumes → « Poser un village » → cliquez la carte.<br>
+        3. Bouton 🌟 Événements divins → « Faire naître un peuple » → cliquez la carte.<br>
+        4. Onglet 🌩️ Désastres → foudre ou météorite… et contemplez.<br>
+        5. Bouton ❓ à tout moment pour revenir à cette aide.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Données éditables (JSON-like, chargées avant le code) -->
   <script src="data/species.js"></script>
   <script src="data/relations.js"></script>
@@ -103,6 +134,7 @@
   <script src="game/moteur/sprites.js"></script>
   <script src="game/moteur/camera.js"></script>
   <script src="game/moteur/rendu.js"></script>
+  <script src="game/moteur/globe.js"></script>
   <script src="game/moteur/boucle.js"></script>
   <script src="game/moteur/entrees.js"></script>
 

@@ -68,9 +68,9 @@ PG.demarrer = function () {
     setTimeout(() => div.remove(), 5000);
   });
 
-  /* Monde par défaut au premier lancement : petit monde prêt à jouer,
-     ou sauvegarde proposée via la modale de création */
-  const opts = { taille: 384, niveauMer: 0.42, iles: 0.5, montagnes: 0.5, humidite: 0.55, temperature: 0.5, graine: 'premier-monde' };
+  /* Monde de départ : 1024×1024 (3× l'ancien défaut), peuples placés,
+     caméra zoomée sur le premier village pour voir les créatures */
+  const opts = { taille: 1024, niveauMer: 0.42, iles: 0.5, montagnes: 0.5, humidite: 0.55, temperature: 0.5, graine: 'premier-monde' };
   PG.monde = new PG.Monde();
   PG.monde.carte = PG.genererMonde(opts);
   PG.camera.centrer(PG.monde.carte);
@@ -99,9 +99,24 @@ PG.demarrer = function () {
         PG.clamp(y + PG.rng.int(-5, 5), 0, carte.h - 1));
   }
 
+  /* caméra : zoom lisible (sprites visibles) centrée sur un village */
+  const premierVillage = PG.monde.villages[0];
+  if (premierVillage) {
+    PG.camera.x = premierVillage.x; PG.camera.y = premierVillage.y;
+  }
+  PG.camera.zoom = 8;
+
+  /* bouton Globe 3D */
+  document.getElementById('btn-globe').onclick = () => PG.Globe.basculer();
+
+  /* bouton d'aide : liste des commandes */
+  document.getElementById('btn-aide').onclick = () => {
+    document.getElementById('modale-aide').classList.add('ouvert');
+  };
+
   /* Lancement de la boucle de jeu */
   PG.Boucle.demarrer();
-  PG.notifier('Bienvenue dans PixelGod ! Vous êtes le dieu de ce monde.');
+  PG.notifier('Bienvenue dans PixelGod ! Bouton 🌍 Globe : vue planète 3D — touche ? pour l\u2019aide.');
 };
 
 /* Le script est chargé en fin de body : DOM prêt */

@@ -19,14 +19,15 @@ PG.Boucle = {
       const vitesse = PG.parametres.vitesse;
       if (vitesse > 0 && PG.monde && PG.monde.carte) {
         this.acc += dt * this.pasParSeconde * vitesse;
-        let n = Math.min(this.acc | 0, 25); /* plafond anti-freeze */
+        let n = Math.min(this.acc | 0, 50); /* plafond anti-freeze */
         this.acc -= n;
         while (n-- > 0) {
           PG.monde.pas();
           PG.traiterTNT(PG.monde);
         }
       }
-      PG.Rendu.dessiner();
+      if (PG.Globe.actif) PG.Globe.dessiner();
+      else PG.Rendu.dessiner();
       /* minimap et stats : rafraîchissement throttlé */
       if (t - this.dernierRenduMinimap > 500) { this.dernierRenduMinimap = t; PG.dessinerMinimap(); }
       if (t - this.dernierRenduStats > 1000) { this.dernierRenduStats = t; PG.mettreAJourStats(); }

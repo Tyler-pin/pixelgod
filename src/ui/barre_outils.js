@@ -242,10 +242,14 @@ PG.appliquerOutil = function (x, y, alt) {
     }
     case 'creature': {
       const esp = o.espece || 'humain';
+      /* ne jamais faire apparaître sur l'eau : cherche une tuile marchable */
+      const spot = PG.trouverTuileMarchable(m, x, y, Math.max(1, r) + 4);
+      if (!spot) { PG.notifier('Pas de terre ferme ici — cliquez près d\u2019une côte.'); break; }
       for (let i = 0; i < PG.quantite; i++) {
-        const rx = x + PG.rng.int(-Math.max(1, r), Math.max(1, r));
-        const ry = y + PG.rng.int(-Math.max(1, r), Math.max(1, r));
-        PG.creerCreature(m, esp, PG.clamp(rx, 0, carte.l - 1), PG.clamp(ry, 0, carte.h - 1));
+        const rx = spot.x + PG.rng.int(-Math.max(1, r), Math.max(1, r));
+        const ry = spot.y + PG.rng.int(-Math.max(1, r), Math.max(1, r));
+        const px = PG.trouverTuileMarchable(m, PG.clamp(rx, 0, carte.l - 1), PG.clamp(ry, 0, carte.h - 1), 3);
+        PG.creerCreature(m, esp, px ? px.x : spot.x, px ? px.y : spot.y);
       }
       break;
     }
@@ -261,6 +265,24 @@ PG.appliquerOutil = function (x, y, alt) {
       }
     }
   }
+};
+
+/* Cherche la tuile marchable la plus proche (spirale carrée) */
+PG.trouverTuileMarchable = function (m, x, y, rayonMax = 8) {
+  const carte = m.carte;
+  if (!carte.dans(x, y)) return null;
+  if (PG.TERRAINS[carte.terrain[carte.idx(x, y)]].marchable) return { x, y };
+  for (let r = 1; r <= rayonMax; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const nx = x + dx, ny = y + dy;
+        if (carte.dans(nx, ny) && PG.TERRAINS[carte.terrain[carte.idx(nx, ny)]].marchable)
+          return { x: nx, y: ny };
+      }
+    }
+  }
+  return null;
 };
 
 /* Rivière posée par le dieu : part du point cliqué */

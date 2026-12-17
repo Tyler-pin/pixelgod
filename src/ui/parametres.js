@@ -100,9 +100,9 @@ PG.ouvrirCreationMonde = function () {
     <h3>Créer un monde</h3>
     <label class="champ"><span>Taille</span>
       <select id="cre-taille">
-        <option value="256">Petit (256×256)</option>
-        <option value="512" selected>Moyen (512×512)</option>
-        <option value="1024">Grand (1024×1024)</option>
+        <option value="512">Petit (512×512)</option>
+        <option value="1024" selected>Moyen (1024×1024)</option>
+        <option value="1536">Grand (1536×1536)</option>
         <option value="2048">Immense (2048×2048)</option>
         <option value="perso">Taille personnalisée…</option>
       </select></label>
@@ -143,6 +143,17 @@ PG.ouvrirCreationMonde = function () {
   };
 };
 
+/* Vue par défaut d'un monde : zoom lisible, centré sur un village */
+PG.vueParDefaut = function () {
+  const m = PG.monde;
+  if (!m || !m.carte) return;
+  const v = m.villages[0];
+  PG.camera.centrer(m.carte);
+  if (v) { PG.camera.x = v.x; PG.camera.y = v.y; }
+  PG.camera.zoom = 8;
+  PG.camera.clamp(m.carte);
+};
+
 /* Crée et lance un monde neuf */
 PG.creerNouveauMonde = function (opts) {
   PG.notifier('Génération du monde…');
@@ -152,9 +163,9 @@ PG.creerNouveauMonde = function (opts) {
     m.carte = carte;
     PG.monde = m;
     PG.Rendu.derniereCarte = null;
-    PG.camera.centrer(carte);
-    PG.camera.clamp(carte);
+    PG.vueParDefaut();
     PG.Rendu._claimsSale = true;
+    if (PG.Globe.actif) PG.Globe.construireTexture(true);
     PG.notifier(`Monde ${carte.l}×${carte.h} créé — graine « ${carte.graine} ».`);
   }, 30);
 };
@@ -163,10 +174,10 @@ PG.creerNouveauMonde = function (opts) {
 PG.chargerMonde = function (m) {
   PG.monde = m;
   PG.Rendu.derniereCarte = null;
-  PG.camera.centrer(m.carte);
-  PG.camera.clamp(m.carte);
+  PG.vueParDefaut();
   PG.Rendu._claimsSale = true;
   PG.Rendu.flushClaims(m.carte);
+  if (PG.Globe.actif) PG.Globe.construireTexture(true);
   PG.construireBarreOutils(document.getElementById('outils-liste'));
 };
 
@@ -220,6 +231,7 @@ PG.agrandirMonde = function () {
   }));
   PG.Rendu.derniereCarte = null;
   PG.Rendu._claimsSale = true;
-  PG.camera.centrer(carte);
+  PG.vueParDefaut();
+  if (PG.Globe.actif) PG.Globe.construireTexture(true);
   PG.notifier(`Le monde s'étend désormais sur ${nl}×${nh} tuiles.`);
 };
