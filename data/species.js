@@ -1,0 +1,141 @@
+/* ============================================================
+   PixelGod — Données des espèces (fichier ÉDITABLE)
+   Chaque espèce est un objet JSON-like. Pour ajouter une espèce,
+   copiez un bloc existant, changez son id/nom et ses stats.
+   Champs :
+     id        : identifiant unique (interne)
+     nom       : nom affiché (français)
+     template  : forme du sprite généré en code (humanoide, quadrupede,
+                 oiseau, poisson, blob, golem, dragon, serpent, insecte,
+                 fantome, crabe)
+     couleur   : couleur principale du corps (hex)
+     detail    : couleur secondaire (yeux, motifs)
+     type      : "civilise" (fonde des royaumes) ou "sauvage"
+     pv, atk, def, vit, portee : points de vie, attaque, défense,
+                 vitesse (tuiles/s), portée d'attaque (tuiles)
+     vie       : durée de vie maximale en années
+     fert      : fertilité (0 à 1) — chance de reproduction
+     regime    : "herbivore", "carnivore" ou "omnivore"
+     habitats  : biomes préférés (ids de tiles.js)
+     immunites : liste d'immunités ("feu", "froid", "poison", "maladie")
+     armes     : true si l'espèce peut porter des armes fabriquées
+     taille    : facteur de taille du sprite (1 = normal)
+   ============================================================ */
+window.PG_DATA = window.PG_DATA || {};
+window.PG_DATA.especes = [
+
+  /* ---------- ESPÈCES CIVILISÉES ---------- */
+  { id:'humain', nom:'Humain', template:'humanoide', couleur:'#d8a37a', detail:'#5a3a24', type:'civilise',
+    pv:100, atk:10, def:5, vit:1.6, portee:1, vie:70, fert:0.35, regime:'omnivore',
+    habitats:['plaine','foret','savane','colline'], immunites:[], armes:true, taille:1 },
+  { id:'orc', nom:'Orc', template:'humanoide', couleur:'#6f9e4f', detail:'#2f4a1e', type:'civilise',
+    pv:140, atk:16, def:8, vit:1.5, portee:1, vie:55, fert:0.3, regime:'omnivore',
+    habitats:['plaine','savane','jungle','colline'], immunites:[], armes:true, taille:1.15 },
+  { id:'elfe', nom:'Elfe', template:'humanoide', couleur:'#cfe8c8', detail:'#3a7d44', type:'civilise',
+    pv:85, atk:11, def:4, vit:1.9, portee:1, vie:220, fert:0.15, regime:'omnivore',
+    habitats:['foret','bouleau','jungle'], immunites:['maladie'], armes:true, taille:0.95 },
+  { id:'nain', nom:'Nain', template:'humanoide', couleur:'#b07a4a', detail:'#e0503a', type:'civilise',
+    pv:120, atk:12, def:10, vit:1.2, portee:1, vie:160, fert:0.25, regime:'omnivore',
+    habitats:['montagne','colline','toundra'], immunites:['froid'], armes:true, taille:0.8 },
+  { id:'gnome', nom:'Gnome', template:'humanoide', couleur:'#e8b8c8', detail:'#7a3a8a', type:'civilise',
+    pv:70, atk:8, def:4, vit:1.4, portee:1, vie:140, fert:0.4, regime:'omnivore',
+    habitats:['foret','bouleau','colline'], immunites:[], armes:true, taille:0.7 },
+  { id:'gobelin', nom:'Gobelin', template:'humanoide', couleur:'#8aa04a', detail:'#4a2a1a', type:'civilise',
+    pv:60, atk:9, def:3, vit:1.8, portee:1, vie:35, fert:0.55, regime:'omnivore',
+    habitats:['marais','desert','jungle','savane'], immunites:['poison'], armes:true, taille:0.75 },
+  { id:'reptilien', nom:'Reptilien', template:'humanoide', couleur:'#4a9e7a', detail:'#1e4a34', type:'civilise',
+    pv:110, atk:12, def:7, vit:1.6, portee:1, vie:80, fert:0.3, regime:'carnivore',
+    habitats:['jungle','marais','savane'], immunites:['poison','froid'], armes:true, taille:1 },
+  { id:'homme_lezard', nom:"Homme-lézard des marais", template:'humanoide', couleur:'#5a7a4a', detail:'#8ad04a', type:'civilise',
+    pv:115, atk:11, def:8, vit:1.4, portee:1, vie:75, fert:0.28, regime:'carnivore',
+    habitats:['marais','eau','jungle'], immunites:['poison'], armes:true, taille:1.05 },
+  { id:'fee', nom:'Fée sylvaine', template:'oiseau', couleur:'#f0d0f8', detail:'#c060e0', type:'civilise',
+    pv:55, atk:10, def:3, vit:2.4, portee:3, vie:300, fert:0.12, regime:'herbivore',
+    habitats:['foret','enchante','bouleau'], immunites:['maladie'], armes:true, taille:0.6 },
+  { id:'nain_profondeur', nom:'Nain des profondeurs', template:'humanoide', couleur:'#6a6a8a', detail:'#e0c040', type:'civilise',
+    pv:135, atk:14, def:12, vit:1.1, portee:1, vie:180, fert:0.2, regime:'omnivore',
+    habitats:['montagne','toxique','volcan'], immunites:['feu','poison'], armes:true, taille:0.85 },
+  { id:'amazone', nom:'Amazone', template:'humanoide', couleur:'#c88a5a', detail:'#2a6a3a', type:'civilise',
+    pv:105, atk:15, def:6, vit:1.8, portee:4, vie:65, fert:0.3, regime:'omnivore',
+    habitats:['savane','jungle','plaine'], immunites:[], armes:true, taille:1 },
+  { id:'nomade', nom:'Nomade des sables', template:'humanoide', couleur:'#d8c08a', detail:'#8a5a2a', type:'civilise',
+    pv:95, atk:11, def:5, vit:1.9, portee:1, vie:60, fert:0.3, regime:'omnivore',
+    habitats:['desert','sable','savane'], immunites:['feu'], armes:true, taille:1 },
+  { id:'peuple_ciel', nom:'Peuple du ciel', template:'oiseau', couleur:'#e8ecff', detail:'#8090d0', type:'civilise',
+    pv:80, atk:10, def:5, vit:2.6, portee:3, vie:120, fert:0.2, regime:'omnivore',
+    habitats:['celeste','montagne','plaine'], immunites:['froid'], armes:true, taille:0.9 },
+  { id:'peuple_lave', nom:'Peuple de lave', template:'golem', couleur:'#e05020', detail:'#f8c040', type:'civilise',
+    pv:160, atk:18, def:10, vit:1.2, portee:1, vie:150, fert:0.15, regime:'omnivore',
+    habitats:['lave','volcan','montagne'], immunites:['feu','froid'], armes:true, taille:1.1 },
+
+  /* ---------- ESPÈCES SAUVAGES / MONSTRES ---------- */
+  { id:'loup', nom:'Loup', template:'quadrupede', couleur:'#8a8a92', detail:'#3a3a42', type:'sauvage',
+    pv:60, atk:12, def:3, vit:2.2, portee:1, vie:18, fert:0.5, regime:'carnivore',
+    habitats:['foret','toundra','bouleau','colline'], immunites:[], armes:false, taille:0.8 },
+  { id:'ours_polaire', nom:'Ours polaire', template:'quadrupede', couleur:'#f0f0f4', detail:'#4a5a6a', type:'sauvage',
+    pv:180, atk:22, def:8, vit:1.6, portee:1, vie:35, fert:0.2, regime:'carnivore',
+    habitats:['neige','toundra','ocean'], immunites:['froid'], armes:false, taille:1.3 },
+  { id:'serpent', nom:'Serpent', template:'serpent', couleur:'#4a8a3a', detail:'#d0d040', type:'sauvage',
+    pv:40, atk:14, def:2, vit:1.3, portee:1, vie:15, fert:0.6, regime:'carnivore',
+    habitats:['desert','jungle','savane','marais'], immunites:['poison'], armes:false, taille:0.6 },
+  { id:'scorpion', nom:'Scorpion', template:'insecte', couleur:'#6a4a2a', detail:'#e0d040', type:'sauvage',
+    pv:35, atk:12, def:4, vit:1.2, portee:1, vie:10, fert:0.7, regime:'carnivore',
+    habitats:['desert','sable'], immunites:['poison','froid'], armes:false, taille:0.55 },
+  { id:'aigle', nom:'Aigle', template:'oiseau', couleur:'#7a5a3a', detail:'#e0c060', type:'sauvage',
+    pv:45, atk:11, def:2, vit:2.8, portee:1, vie:25, fert:0.4, regime:'carnivore',
+    habitats:['montagne','colline','foret'], immunites:[], armes:false, taille:0.6 },
+  { id:'requin', nom:'Requin', template:'poisson', couleur:'#5a7a9a', detail:'#e0e0e8', type:'sauvage',
+    pv:120, atk:20, def:6, vit:2.0, portee:1, vie:40, fert:0.2, regime:'carnivore',
+    habitats:['ocean','eau'], immunites:['froid'], armes:false, taille:1.1 },
+  { id:'baleine', nom:'Baleine', template:'poisson', couleur:'#3a5a8a', detail:'#a0c0e0', type:'sauvage',
+    pv:400, atk:10, def:15, vit:1.0, portee:1, vie:120, fert:0.08, regime:'herbivore',
+    habitats:['ocean'], immunites:['froid'], armes:false, taille:1.8 },
+  { id:'dragon_feu', nom:'Dragon de feu', template:'dragon', couleur:'#c03020', detail:'#f8a030', type:'sauvage',
+    pv:600, atk:45, def:20, vit:1.8, portee:5, vie:800, fert:0.03, regime:'carnivore',
+    habitats:['volcan','montagne','lave'], immunites:['feu','froid','poison','maladie'], armes:false, taille:2 },
+  { id:'dragon_glace', nom:'Dragon de glace', template:'dragon', couleur:'#80c0e8', detail:'#e8f8ff', type:'sauvage',
+    pv:550, atk:40, def:20, vit:1.7, portee:5, vie:800, fert:0.03, regime:'carnivore',
+    habitats:['neige','toundra','montagne'], immunites:['froid','poison','maladie'], armes:false, taille:2 },
+  { id:'dragon_or', nom:"Dragon d'or", template:'dragon', couleur:'#e8b830', detail:'#fff0a0', type:'sauvage',
+    pv:700, atk:50, def:25, vit:2.0, portee:5, vie:1200, fert:0.02, regime:'carnivore',
+    habitats:['montagne','enchante','celeste'], immunites:['feu','froid','poison','maladie'], armes:false, taille:2.2 },
+  { id:'wyverne', nom:'Wyverne', template:'dragon', couleur:'#7a4a8a', detail:'#d0a0e0', type:'sauvage',
+    pv:250, atk:28, def:10, vit:2.2, portee:2, vie:90, fert:0.1, regime:'carnivore',
+    habitats:['montagne','colline','jungle'], immunites:['poison'], armes:false, taille:1.4 },
+  { id:'demon', nom:'Démon', template:'humanoide', couleur:'#a02020', detail:'#f8e040', type:'sauvage',
+    pv:300, atk:35, def:12, vit:1.8, portee:2, vie:500, fert:0.05, regime:'carnivore',
+    habitats:['lave','volcan','toxique'], immunites:['feu','poison','maladie'], armes:false, taille:1.3 },
+  { id:'mort_vivant', nom:'Mort-vivant', template:'humanoide', couleur:'#9aa0a8', detail:'#40384a', type:'sauvage',
+    pv:90, atk:14, def:6, vit:1.0, portee:1, vie:9999, fert:0, regime:'carnivore',
+    habitats:['marais','toundra','toxique'], immunites:['froid','poison','maladie','vieillissement'], armes:true, taille:1 },
+  { id:'zombie', nom:'Zombie', template:'humanoide', couleur:'#7a9a6a', detail:'#3a2a2a', type:'sauvage',
+    pv:70, atk:10, def:2, vit:0.8, portee:1, vie:9999, fert:0, regime:'carnivore',
+    habitats:['plaine','foret','marais'], immunites:['froid','poison','maladie','vieillissement'], armes:false, taille:1 },
+  { id:'squelette', nom:'Squelette', template:'humanoide', couleur:'#e8e4d8', detail:'#4a4038', type:'sauvage',
+    pv:55, atk:12, def:4, vit:1.3, portee:1, vie:9999, fert:0, regime:'carnivore',
+    habitats:['desert','toundra','toxique'], immunites:['froid','poison','maladie','vieillissement'], armes:true, taille:1 },
+  { id:'golem_pierre', nom:'Golem de pierre', template:'golem', couleur:'#8a8a7a', detail:'#5a5a4a', type:'sauvage',
+    pv:350, atk:25, def:25, vit:0.7, portee:1, vie:9999, fert:0, regime:'herbivore',
+    habitats:['montagne','colline'], immunites:['feu','froid','poison','maladie','vieillissement'], armes:false, taille:1.4 },
+  { id:'golem_lave', nom:'Golem de lave', template:'golem', couleur:'#d04010', detail:'#f8d040', type:'sauvage',
+    pv:300, atk:30, def:15, vit:0.8, portee:1, vie:9999, fert:0, regime:'herbivore',
+    habitats:['lave','volcan'], immunites:['feu','poison','maladie','vieillissement'], armes:false, taille:1.4 },
+  { id:'blob_acide', nom:"Blob d'acide", template:'blob', couleur:'#a0e040', detail:'#40601a', type:'sauvage',
+    pv:80, atk:16, def:8, vit:0.6, portee:1, vie:50, fert:0.5, regime:'omnivore',
+    habitats:['marais','toxique','jungle'], immunites:['poison','maladie'], armes:false, taille:0.9 },
+  { id:'crabe_geant', nom:'Crabe géant', template:'crabe', couleur:'#e05a30', detail:'#f8d0a0', type:'sauvage',
+    pv:160, atk:20, def:14, vit:1.0, portee:1, vie:40, fert:0.25, regime:'omnivore',
+    habitats:['sable','eau','ocean'], immunites:['froid','poison'], armes:false, taille:1.1 },
+  { id:'kraken', nom:'Kraken', template:'blob', couleur:'#4a2a6a', detail:'#a060e0', type:'sauvage',
+    pv:800, atk:55, def:18, vit:1.2, portee:3, vie:600, fert:0.02, regime:'carnivore',
+    habitats:['ocean'], immunites:['froid','poison','maladie'], armes:false, taille:2.4 },
+  { id:'fantome', nom:'Fantôme', template:'fantome', couleur:'#c8d8f0', detail:'#6070a0', type:'sauvage',
+    pv:60, atk:18, def:10, vit:1.5, portee:2, vie:9999, fert:0, regime:'carnivore',
+    habitats:['marais','toundra','toxique'], immunites:['feu','froid','poison','maladie','vieillissement'], armes:false, taille:0.9 },
+  { id:'licorne', nom:'Licorne', template:'quadrupede', couleur:'#f8f0fa', detail:'#e080e8', type:'sauvage',
+    pv:150, atk:18, def:8, vit:2.4, portee:2, vie:250, fert:0.1, regime:'herbivore',
+    habitats:['enchante','foret','celeste'], immunites:['maladie','poison'], armes:false, taille:1.1 },
+  { id:'phenix', nom:'Phénix', template:'oiseau', couleur:'#f87030', detail:'#f8e040', type:'sauvage',
+    pv:280, atk:32, def:10, vit:2.6, portee:3, vie:400, fert:0.05, regime:'carnivore',
+    habitats:['volcan','enchante','montagne'], immunites:['feu','maladie','vieillissement'], armes:false, taille:1.2 }
+];

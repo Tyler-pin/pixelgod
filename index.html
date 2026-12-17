@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  PixelGod — Simulateur de dieu en bac à sable, 100 % front-end.
+  Ouvrez simplement ce fichier dans un navigateur : aucun serveur
+  n'est nécessaire. Les données éditables sont dans data/.
+============================================================ -->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixelGod — Simulateur de dieu en pixels</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Vue du monde -->
+  <canvas id="jeu"></canvas>
+
+  <!-- Barre supérieure : infos du monde + boutons -->
+  <div id="barre-haut">
+    <span id="barre-info">Chargement du monde…</span>
+    <span class="boutons-haut">
+      <button id="btn-pause" class="btn-haut">⏸ Pause</button>
+      <button id="btn-inspecteur" class="btn-haut" title="Mode inspecteur (touche I)">🔍 Inspecteur</button>
+      <button id="btn-stats" class="btn-haut" title="Statistiques en direct">📊 Stats</button>
+      <button id="btn-divins" class="btn-haut" title="Événements divins">🌟 Événements divins</button>
+      <button id="btn-relations" class="btn-haut" title="Relations entre espèces">❤️ Relations</button>
+      <button id="btn-parametres" class="btn-haut" title="Paramètres">⚙️ Paramètres</button>
+      <button id="btn-save" class="btn-haut" title="Sauvegarder le monde">💾</button>
+      <button id="btn-creer" class="btn-haut" title="Nouveau monde / charger">🌍</button>
+    </span>
+  </div>
+
+  <!-- Panneau des statistiques -->
+  <div id="panneau-stats">
+    <div class="panneau-titre">📊 Statistiques<button class="fermer" onclick="document.getElementById('panneau-stats').classList.remove('ouvert')">✕</button></div>
+    <div id="stats-corps"></div>
+  </div>
+
+  <!-- Panneau inspecteur -->
+  <div id="inspecteur"></div>
+
+  <!-- Minimap -->
+  <canvas id="minimap" width="180" height="180" title="Clic pour vous déplacer"></canvas>
+
+  <!-- Barre d'outils divine -->
+  <div id="barre-bas">
+    <div id="options-outil" class="options-outil"></div>
+    <div id="outils-liste" class="outils-liste"></div>
+    <div id="notifications"></div>
+  </div>
+
+  <!-- Modale : paramètres -->
+  <div class="modale" id="modale-parametres">
+    <div class="modale-boite">
+      <div class="modale-titre">⚙️ Paramètres<button class="fermer-modale">✕</button></div>
+      <div class="corps defile"></div>
+    </div>
+  </div>
+
+  <!-- Modale : création de monde -->
+  <div class="modale" id="modale-creation">
+    <div class="modale-boite">
+      <div class="modale-titre">🌍 Créer un monde<button class="fermer-modale">✕</button></div>
+      <div class="corps"></div>
+    </div>
+  </div>
+
+  <!-- Modale : relations entre espèces -->
+  <div class="modale" id="modale-relations">
+    <div class="modale-boite large">
+      <div class="modale-titre">❤️ Relations entre espèces<button class="fermer-modale">✕</button></div>
+      <div class="corps defile" id="relations-corps"></div>
+    </div>
+  </div>
+
+  <!-- Modale : événements divins -->
+  <div class="modale" id="modale-divins">
+    <div class="modale-boite">
+      <div class="modale-titre">🌟 Événements divins<button class="fermer-modale">✕</button></div>
+      <div class="corps defile"></div>
+    </div>
+  </div>
+
+  <!-- Données éditables (JSON-like, chargées avant le code) -->
+  <script src="data/species.js"></script>
+  <script src="data/relations.js"></script>
+  <script src="data/events.js"></script>
+  <script src="data/settings.js"></script>
+
+  <!-- Simulation -->
+  <script src="src/simulation/alea.js"></script>
+  <script src="src/simulation/tiles.js"></script>
+  <script src="src/simulation/generation.js"></script>
+  <script src="src/simulation/noms.js"></script>
+  <script src="src/simulation/monde.js"></script>
+  <script src="src/simulation/creature.js"></script>
+  <script src="src/simulation/royaume.js"></script>
+  <script src="src/simulation/desastres.js"></script>
+  <script src="src/simulation/evenements.js"></script>
+  <script src="src/simulation/sauvegarde.js"></script>
+
+  <!-- Moteur -->
+  <script src="game/moteur/sprites.js"></script>
+  <script src="game/moteur/camera.js"></script>
+  <script src="game/moteur/rendu.js"></script>
+  <script src="game/moteur/boucle.js"></script>
+  <script src="game/moteur/entrees.js"></script>
+
+  <!-- Interface -->
+  <script src="src/ui/barre_outils.js"></script>
+  <script src="src/ui/inspecteur.js"></script>
+  <script src="src/ui/parametres.js"></script>
+  <script src="src/ui/stats.js"></script>
+  <script src="src/ui/minimap.js"></script>
+  <script src="src/ui/relations_ui.js"></script>
+  <script src="src/ui/evenements_divins.js"></script>
+
+  <!-- Point d'entrée -->
+  <script src="src/principal.js"></script>
+</body>
+</html>
